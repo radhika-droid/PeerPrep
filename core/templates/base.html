@@ -687,14 +687,12 @@
             .nav-center,
             .nav-right {
                 display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
+                position: static;
+                grid-column: 1 / -1;
                 background: var(--bg-secondary);
-                border-bottom: 1px solid var(--border);
+                border-top: 1px solid var(--border);
                 flex-direction: column;
-                padding: 1rem 1.25rem;
+                padding: 0.75rem 0;
                 gap: 0.35rem;
                 z-index: 1001;
             }
@@ -846,10 +844,16 @@
 
             <ul class="nav-center" id="navCenter">
                 <li><a href="{% url 'index' %}" class="nav-link"><i class="fas fa-house"></i><span>Home</span></a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'dashboard' %}" class="nav-link"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a></li>
+                {% endif %}
                 <li><a href="{% url 'notes_list' %}" class="nav-link"><i class="fas fa-book-open"></i><span>Notes</span></a></li>
                 <li><a href="{% url 'questions' %}" class="nav-link"><i class="fas fa-circle-question"></i><span>Questions</span></a></li>
                 <li><a href="{% url 'timetable' %}" class="nav-link"><i class="fas fa-calendar-days"></i><span>Timetable</span></a></li>
                 <li><a href="{% url 'progress' %}" class="nav-link"><i class="fas fa-chart-line"></i><span>Progress</span></a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'study_partners' %}" class="nav-link"><i class="fas fa-user-group"></i><span>Partners</span></a></li>
+                {% endif %}
                 <li><div class="nav-sep"></div></li>
                 <li><a href="{% url 'feature' %}" class="nav-link"><i class="fas fa-sparkles"></i><span>Features</span></a></li>
                 <li><a href="{% url 'success_stories' %}" class="nav-link"><i class="fas fa-trophy"></i><span>Stories</span></a></li>
@@ -857,9 +861,9 @@
 
             <ul class="nav-right" id="navRight">
                 {% if user.is_authenticated %}
-                    <li><a href="{% url 'profile' %}" class="btn-login"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li><a href="{% url 'profile' %}" class="btn-login"><i class="fas fa-user"></i><span>{{ user.username }}</span></a></li>
                     <li>
-                        <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0;">
+                        <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0;width:100%;">
                             {% csrf_token %}
                             <button type="submit" class="btn-login" style="cursor:pointer;">
                                 <i class="fas fa-arrow-right-from-bracket"></i><span>Sign out</span>

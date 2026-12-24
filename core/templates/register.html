@@ -598,6 +598,20 @@
                         {% endif %}
                     </div>
 
+                    <!-- Email (Optional) -->
+                    <div class="input-group-custom">
+                        <label class="input-label" for="id_email">Email <span style="opacity:0.6;font-weight:400;">(optional)</span></label>
+                        <div class="input-shell">
+                            <span class="input-prefix">✉️</span>
+                            <input class="input-field"
+                                   type="email"
+                                   name="email"
+                                   id="id_email"
+                                   placeholder="you@example.com"
+                                   autocomplete="email">
+                        </div>
+                    </div>
+
                     <!-- Password 1 -->
                     <div class="input-group-custom">
                         <label class="input-label" for="id_password1">Password</label>
@@ -654,7 +668,7 @@
                     <div class="terms-row">
                         <input type="checkbox" id="terms" required>
                         <label for="terms">
-                            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                            I agree to the <a href="{% url 'about' %}">Community Guidelines</a>
                         </label>
                     </div>
 
@@ -662,17 +676,6 @@
                         Create Account →
                     </button>
                 </form>
-
-                <div class="or-divider"><span>or continue with</span></div>
-
-                <div class="social-row">
-                    <a href="#" class="social-btn">
-                        <span>G</span> Google
-                    </a>
-                    <a href="#" class="social-btn">
-                        <span>🐙</span> GitHub
-                    </a>
-                </div>
             </div>
 
             <div class="reg-footer">

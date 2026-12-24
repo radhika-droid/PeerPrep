@@ -6,6 +6,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.http import FileResponse, Http404, JsonResponse
@@ -105,11 +106,30 @@ def contact_success(request):
     return render(request, "contact_success.html")
 
 
+class PeerPrepLoginView(LoginView):
+    template_name = "login.html"
+    redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        remember = self.request.POST.get("remember")
+        if not remember:
+            self.request.session.set_expiry(0)
+        else:
+            self.request.session.set_expiry(1209600)  # 2 weeks
+        return super().form_valid(form)
+
+
 def register(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
     if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            email = (request.POST.get("email") or "").strip()
+            if email:
+                user.email = email
+                user.save()
             StudyProfile.objects.get_or_create(user=user)
             UserStats.objects.get_or_create(user=user)
             login(request, user)

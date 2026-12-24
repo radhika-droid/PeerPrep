@@ -178,12 +178,25 @@
         left: 100%;
     }
     
-    .btn-login:hover {
+    .btn-login-submit {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-login-submit:hover {
         transform: translateY(-2px);
         box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
     }
     
-    .btn-login:active {
+    .btn-login-submit:active {
         transform: translateY(0);
     }
     
@@ -200,7 +213,7 @@
         align-items: center;
         gap: 0.5rem;
         cursor: pointer;
-        color: rgba(255,255,255,0.7);
+        color: var(--text-secondary);
     }
     
     .custom-checkbox input {
@@ -359,22 +372,29 @@
             </div>
 
             <div class="login-form">
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
+                {% if form.errors %}
+                    <div class="alert alert-danger" role="alert" style="border-radius: 12px;">
+                        <i class="fas fa-circle-exclamation me-2"></i>
+                        {% if form.non_field_errors %}
+                            {{ form.non_field_errors.0 }}
+                        {% else %}
+                            Please enter a valid username and password.
+                        {% endif %}
+                    </div>
                 {% endif %}
 
-                <form method="POST" id="loginForm">
+                <form method="POST" action="{% url 'login' %}" id="loginForm">
                     {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
 
                     <div class="form-floating-custom">
                         <span class="input-icon">👤</span>
                         <input type="text" 
                                name="username" 
                                id="username"
+                               value="{{ form.username.value|default:'' }}"
                                placeholder=" "
                                autocomplete="username"
                                required>
@@ -400,28 +420,13 @@
                             <input type="checkbox" name="remember" id="remember">
                             <span>Remember me</span>
                         </label>
-                        <a href="#" class="forgot-link">Forgot password?</a>
+                        <a href="{% url 'forgot_password' %}" class="forgot-link">Forgot password?</a>
                     </div>
 
-                    <button type="submit" class="btn-login">
+                    <button type="submit" class="btn-login-submit">
                         Sign In
                     </button>
                 </form>
-
-                <div class="divider">
-                    <span>OR</span>
-                </div>
-
-                <div class="social-login">
-                    <a href="#" class="social-btn">
-                        <span>G</span>
-                        <span>Google</span>
-                    </a>
-                    <a href="#" class="social-btn">
-                        <span>👨‍💻</span>
-                        <span>GitHub</span>
-                    </a>
-                </div>
             </div>
 
             <div class="register-link">

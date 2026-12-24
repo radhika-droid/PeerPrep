@@ -14,7 +14,7 @@ urlpatterns = [
     # Authentication
     path("register/", views.register, name="register"),
     path("registration/", views.register, name="registration"),
-    path("login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),
+    path("login/", views.PeerPrepLoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("logged-out/", views.logged_out, name="logged_out"),
     path("forgot-password/", views.forgot_password, name="forgot_password"),
