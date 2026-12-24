@@ -1,21 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Profile — PeerPrep{% endblock %}
 {% block content %}
-<div class="container mt-5">
-    <h1 class="mb-4">Your Profile</h1>
-    {% if user.is_authenticated %}
-        <div class="card bg-dark text-light p-4" style="border:1px solid rgba(255,255,255,0.1); border-radius:12px;">
-            <h4 class="mb-3">Account Details</h4>
-            <p><strong>Username:</strong> {{ user.username }}</p>
-            <p><strong>Email:</strong> {{ user.email }}</p>
-            <hr class="my-4" style="border-color:rgba(255,255,255,0.2);">
-            <div class="d-flex gap-3">
-                <a href="{% url 'logout' %}" class="btn btn-outline-light">Logout</a>
+<div class="container py-4" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="mb-0" style="font-family: 'Syne', sans-serif;">Your Profile</h1>
+        <div class="d-flex gap-2">
+            <a href="{% url 'study_profile' %}" class="btn btn-outline-theme">
+                <i class="fas fa-graduation-cap me-1"></i>Study Profile
+            </a>
+            <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="fas fa-arrow-right-from-bracket me-1"></i>Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card p-4" style="border-radius: 16px;">
+                <h4 class="mb-3">Account Details</h4>
+                <form method="POST" action="{% url 'profile' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Username</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
             </div>
         </div>
-    {% else %}
-        <p>You are not logged in.</p>
-        <a href="{% url 'login' %}" class="btn btn-primary mt-3">Login</a>
+
+        <div class="col-md-5">
+            <div class="card p-4 mb-3" style="border-radius: 16px;">
+                <h5 class="mb-3">Study Summary</h5>
+                <p class="mb-2"><strong>Study Level:</strong> {{ study_profile.get_study_level_display }}</p>
+                <p class="mb-2"><strong>Total Study Hours:</strong> {{ stats.total_study_hours|floatformat:1 }}h</p>
+                <p class="mb-2"><strong>Current Streak:</strong> {{ stats.current_streak }} days</p>
+                <p class="mb-0"><strong>Notes Uploaded:</strong> {{ my_notes.count }}</p>
+            </div>
+        </div>
+    </div>
+
+    {% if my_notes %}
+    <div class="card p-4 mt-4" style="border-radius: 16px;">
+        <h5 class="mb-3">Your Uploaded Notes</h5>
+        <div class="list-group">
+            {% for note in my_notes %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ note.title }}</strong>
+                    <span class="badge bg-primary-subtle text-primary ms-2">{{ note.get_subject_display }}</span>
+                </div>
+                <a href="{% url 'download_note' note.id %}" class="btn btn-sm btn-outline-theme">Download</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
     {% endif %}
 </div>
 {% endblock %}

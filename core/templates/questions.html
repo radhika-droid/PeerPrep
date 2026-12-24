@@ -1,40 +1,143 @@
 {% extends "base.html" %}
 
-{% block title %}Practice Questions — PeerPrep{% endblock %}
+{% block title %}Questions & Answers — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">Community Q&amp;A</h1>
+            <p class="text-muted mb-0">Ask tough questions, share solutions, and upvote helpful answers.</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#askQuestionBox">
+            <i class="fas fa-plus me-1"></i>Ask a Question
+        </button>
+    </div>
 
-    <h1 class="mb-4">Practice Questions</h1>
+    <div class="collapse mb-4" id="askQuestionBox">
+        <div class="card p-4" style="border-radius: 16px;">
+            <h5 class="mb-3">Post a New Question</h5>
+            <form method="POST" action="{% url 'questions' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Question Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g., How does Dijkstra handle negative weights?" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Details</label>
+                    <textarea name="content" rows="3" class="form-control" placeholder="Describe what you've tried and where you're stuck..." required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tags (comma-separated)</label>
+                    <input type="text" name="tags" class="form-control" placeholder="e.g., algorithms, graphs">
+                </div>
+                <button type="submit" class="btn btn-primary">Post Question</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card p-3 mb-4" style="border-radius: 14px;">
+        <form method="GET" action="{% url 'questions' %}" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search questions or tags...">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Questions</option>
+                    <option value="solved" {% if status_filter == 'solved' %}selected{% endif %}>Solved</option>
+                    <option value="unsolved" {% if status_filter == 'unsolved' %}selected{% endif %}>Unsolved</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+                <a href="{% url 'questions' %}" class="btn btn-outline-theme">Clear</a>
+            </div>
+        </form>
+    </div>
 
     {% if questions %}
-        <div class="list-group">
+    <div class="d-flex flex-column gap-4">
+        {% for q in questions %}
+        <div class="card p-4" style="border-radius: 16px;">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                        {% if q.is_solved %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="fas fa-check me-1"></i>Solved
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Open</span>
+                        {% endif %}
+                        <span class="text-muted small">Asked by <strong>{{ q.user.username }}</strong> · {{ q.created_at|timesince }} ago</span>
+                    </div>
+                    <h4 class="mb-2">{{ q.title }}</h4>
+                    <p class="mb-2" style="color: var(--text-secondary);">{{ q.content }}</p>
+                    {% if q.tags %}
+                    <div class="small" style="color: var(--text-accent);">
+                        <i class="fas fa-tags me-1"></i>{{ q.tags }}
+                    </div>
+                    {% endif %}
+                </div>
 
-            {% for q in questions %}
-            <div class="list-group-item bg-dark text-light mb-3"
-                 style="border-radius:10px; border:1px solid rgba(255,255,255,0.2);">
-
-                <h5>{{ q.title }}</h5>
-
-                {% if q.description %}
-                <p class="mt-2 text-muted" style="font-size:0.9rem;">
-                    {{ q.description|truncatechars:200 }}
-                </p>
-                {% endif %}
-
-                {% if q.link %}
-                <a href="{{ q.link }}" target="_blank" class="btn btn-outline-primary mt-2">
-                    Open Question
-                </a>
-                {% endif %}
+                <form method="POST" action="{% url 'upvote_question' q.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if q.id in upvoted_q_ids %}btn-primary{% else %}btn-outline-theme{% endif %}">
+                        <i class="fas fa-arrow-up me-1"></i>{{ q.upvotes }}
+                    </button>
+                </form>
             </div>
-            {% endfor %}
 
+            <hr style="border-color: var(--border);">
+
+            <div class="mb-3">
+                <h6 class="mb-3 text-muted">{{ q.answers.count }} Answer{{ q.answers.count|pluralize }}</h6>
+                {% for ans in q.answers.all %}
+                <div class="p-3 mb-2 rounded-3" style="background: var(--bg-elevated); border: 1px solid {% if ans.is_accepted %}var(--success){% else %}var(--border){% endif %};">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="small text-muted mb-1">
+                                <strong>{{ ans.user.username }}</strong> · {{ ans.created_at|timesince }} ago
+                                {% if ans.is_accepted %}
+                                <span class="badge bg-success ms-2">Accepted Answer</span>
+                                {% endif %}
+                            </div>
+                            <p class="mb-0">{{ ans.content }}</p>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <form method="POST" action="{% url 'upvote_answer' ans.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if ans.id in upvoted_a_ids %}btn-primary{% else %}btn-outline-theme{% endif %}">
+                                    ▲ {{ ans.upvotes }}
+                                </button>
+                            </form>
+                            {% if q.user == user and not ans.is_accepted %}
+                            <form method="POST" action="{% url 'accept_answer' ans.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Mark as accepted">✓</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No answers yet. Be the first to help!</p>
+                {% endfor %}
+            </div>
+
+            <form method="POST" action="{% url 'add_answer' q.id %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="text" name="content" class="form-control" placeholder="Write an answer..." required>
+                <button type="submit" class="btn btn-primary">Reply</button>
+            </form>
         </div>
-
+        {% endfor %}
+    </div>
     {% else %}
-        <p>No questions available yet.</p>
+    <div class="card p-5 text-center" style="border-radius: 16px;">
+        <h5>No questions found</h5>
+        <p class="text-muted mb-0">Ask a question above to start the discussion!</p>
+    </div>
     {% endif %}
-
 </div>
 {% endblock %}

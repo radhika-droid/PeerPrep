@@ -5,6 +5,14 @@
     <meta charset="UTF-8">
     <title>{% block title %}PeerPrep{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('pp-theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,10 +57,13 @@
             --glass-border: rgba(255, 255, 255, 0.06);
 
             --gradient-accent: linear-gradient(135deg, #5b9cf6, #7eb8f7);
+            --gradient-1: linear-gradient(135deg, #5b9cf6, #7eb8f7);
             --gradient-hero: linear-gradient(135deg, #5b9cf6 0%, #818cf8 50%, #a78bfa 100%);
             --gradient-warm: linear-gradient(135deg, #fb7185, #fbbf24);
             --gradient-cool: linear-gradient(135deg, #34d399, #5b9cf6);
 
+            --shadow: rgba(0, 0, 0, 0.5);
+            --border-color: rgba(255, 255, 255, 0.08);
             --card-hover: rgba(91, 156, 246, 0.06);
         }
 
@@ -92,10 +103,13 @@
             --glass-border: rgba(156, 108, 58, 0.12);
 
             --gradient-accent: linear-gradient(135deg, #9c6c3a, #c4914f);
+            --gradient-1: linear-gradient(135deg, #9c6c3a, #c4914f);
             --gradient-hero: linear-gradient(135deg, #9c6c3a 0%, #c4914f 50%, #e0b87a 100%);
             --gradient-warm: linear-gradient(135deg, #e11d48, #d97706);
             --gradient-cool: linear-gradient(135deg, #2d9e6e, #9c6c3a);
 
+            --shadow: rgba(26, 22, 18, 0.12);
+            --border-color: rgba(26, 22, 18, 0.12);
             --card-hover: rgba(156, 108, 58, 0.05);
         }
 
@@ -717,7 +731,83 @@
 
             .main-content { padding: 1.75rem 1rem; }
         }
+
+        /* ==================== GLOBAL THEME-AWARE BOOTSTRAP OVERRIDES ==================== */
+        .pp-card,
+        .card {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border) !important;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-accent) !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--accent-primary) !important;
+            box-shadow: 0 0 0 3px var(--accent-glow) !important;
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted) !important;
+        }
+
+        .text-muted {
+            color: var(--text-secondary) !important;
+        }
+
+        .list-group-item {
+            background-color: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border) !important;
+        }
+
+        .accordion-item,
+        .accordion-button {
+            background-color: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border) !important;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: var(--accent-dim) !important;
+            color: var(--text-accent) !important;
+        }
+
+        .modal-content {
+            background-color: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-accent) !important;
+        }
+
+        .btn-outline-theme {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-accent);
+        }
+
+        .btn-outline-theme:hover {
+            background: var(--accent-dim);
+            color: var(--text-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .pp-alert {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-accent);
+            border-radius: 10px;
+        }
     </style>
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     <!-- Reading progress -->
@@ -768,7 +858,14 @@
             <ul class="nav-right" id="navRight">
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'profile' %}" class="btn-login"><i class="fas fa-user"></i><span>Profile</span></a></li>
-                    <li><a href="{% url 'logout' %}" class="btn-login"><i class="fas fa-arrow-right-from-bracket"></i><span>Sign out</span></a></li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-login" style="cursor:pointer;">
+                                <i class="fas fa-arrow-right-from-bracket"></i><span>Sign out</span>
+                            </button>
+                        </form>
+                    </li>
                 {% else %}
                     <li><a href="{% url 'login' %}" class="btn-login"><i class="fas fa-arrow-right-to-bracket"></i><span>Sign in</span></a></li>
                     <li><a href="{% url 'register' %}" class="btn-register"><i class="fas fa-arrow-up-right"></i><span>Get started</span></a></li>
@@ -789,8 +886,20 @@
 
     <!-- Page Content -->
     <main class="main-content">
+        {% if messages %}
+        <div class="container mb-3">
+            {% for message in messages %}
+            <div class="alert pp-alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
+
+    {% include "footer.html" %}
 
     <!-- Scroll to top -->
     <button class="scroll-to-top" id="scrollToTop" title="Back to top" aria-label="Back to top">
@@ -884,5 +993,6 @@
             });
         });
     </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

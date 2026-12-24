@@ -3,37 +3,56 @@
 {% block title %}Upload Note — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-5" style="max-width:700px;">
+<div class="container py-4" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">Upload a Study Note</h1>
+            <p class="text-muted mb-0">Share PDFs, DOCX, Markdown, or images with the PeerPrep community.</p>
+        </div>
+        <a href="{% url 'notes_list' %}" class="btn btn-outline-theme">
+            <i class="fas fa-arrow-left me-1"></i>Back to Notes
+        </a>
+    </div>
 
-    <h1 class="mb-4">Upload a New Note</h1>
-
-    <div class="card bg-dark text-light p-4" 
-         style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-
-        <form action="" method="POST" enctype="multipart/form-data">
+    <div class="card p-4" style="border-radius: 16px;">
+        <form action="{% url 'upload_note' %}" method="POST" enctype="multipart/form-data">
             {% csrf_token %}
 
             <div class="mb-3">
-                <label class="form-label">Title</label>
-                <input type="text" name="title" class="form-control bg-secondary text-light" required>
+                <label class="form-label fw-semibold" for="noteTitle">Title</label>
+                <input type="text" id="noteTitle" name="title" class="form-control" placeholder="e.g., Binary Trees & Graph Traversals" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="noteSubject">Subject</label>
+                    <select id="noteSubject" name="subject" class="form-select" required>
+                        {% for code, label in subject_choices %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="noteTopic">Topic (Optional)</label>
+                    <input type="text" id="noteTopic" name="topic" class="form-control" placeholder="e.g., BFS, DFS, Dijkstra">
+                </div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Description</label>
-                <textarea name="description" class="form-control bg-secondary text-light" rows="4" required></textarea>
+                <label class="form-label fw-semibold" for="noteDescription">Description</label>
+                <textarea id="noteDescription" name="description" class="form-control" rows="4" placeholder="Summarize what these notes cover..." required></textarea>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label">Upload File</label>
-                <input type="file" name="file" class="form-control bg-secondary text-light" required>
+            <div class="mb-4">
+                <label class="form-label fw-semibold" for="noteFile">Upload File</label>
+                <input type="file" id="noteFile" name="file" class="form-control" required>
+                <small class="text-muted">Supported formats: PDF, DOCX, MD, TXT, PNG, JPG.</small>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mt-3">
-                Upload Note
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="fas fa-cloud-arrow-up me-2"></i>Upload Note
             </button>
-
         </form>
     </div>
-
 </div>
 {% endblock %}

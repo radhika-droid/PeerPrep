@@ -13,10 +13,10 @@
     }
     
     .login-card {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        background: var(--bg-card);
         border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
-        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
         overflow: hidden;
         position: relative;
     }
@@ -34,7 +34,7 @@
     .login-header {
         text-align: center;
         padding: 2rem 2rem 1rem;
-        background: rgba(255,255,255,0.02);
+        background: var(--accent-dim);
     }
     
     .login-icon {
@@ -67,7 +67,7 @@
     }
     
     .login-subtitle {
-        color: rgba(255,255,255,0.6);
+        color: var(--text-secondary);
         font-size: 0.95rem;
     }
     
@@ -83,19 +83,19 @@
     .form-floating-custom input {
         width: 100%;
         padding: 1rem 1rem 1rem 3rem;
-        background: rgba(255,255,255,0.05);
-        border: 2px solid rgba(255,255,255,0.1);
+        background: var(--bg-elevated);
+        border: 2px solid var(--border);
         border-radius: 12px;
-        color: #fff;
+        color: var(--text-primary);
         font-size: 1rem;
         transition: all 0.3s ease;
     }
     
     .form-floating-custom input:focus {
         outline: none;
-        border-color: #667eea;
-        background: rgba(255,255,255,0.08);
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        border-color: var(--accent-primary);
+        background: var(--bg-elevated);
+        box-shadow: 0 0 0 4px var(--accent-glow);
     }
     
     .form-floating-custom label {

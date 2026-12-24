@@ -3,48 +3,78 @@
 {% block title %}My Partners — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-
-    <h1 class="mb-4">My Study Partners</h1>
-
-    {% if partners %}
-        <div class="row g-4">
-            {% for partner in partners %}
-            <div class="col-md-4">
-                <div class="card bg-dark text-light p-4"
-                     style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-
-                    <h4>{{ partner.username }}</h4>
-
-                    {% if partner.profile.bio %}
-                        <p class="mt-2 text-muted" style="font-size:0.9rem;">
-                            {{ partner.profile.bio|truncatechars:120 }}
-                        </p>
-                    {% endif %}
-
-                    <div class="d-flex gap-2 mt-3">
-
-                        <!-- Optional: Open Chat Button -->
-                        <a href="#" class="btn btn-outline-light w-100">
-                            Chat
-                        </a>
-
-                        <!-- Remove Partner -->
-                        <form action="{% url 'remove_partner' partner.id %}" method="POST" style="width:100%;">
-                            {% csrf_token %}
-                            <button class="btn btn-danger w-100">Remove</button>
-                        </form>
-
-                    </div>
-
-                </div>
-            </div>
-            {% endfor %}
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">My Study Partners</h1>
+            <p class="text-muted mb-0">Log collaborative study sessions and stay accountable together.</p>
         </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'study_partners' %}" class="btn btn-primary">Find More Partners</a>
+            <a href="{% url 'partner_requests' %}" class="btn btn-outline-theme">Requests</a>
+        </div>
+    </div>
 
+    {% if partner_items %}
+    <div class="row g-4">
+        {% for item in partner_items %}
+        <div class="col-lg-6">
+            <div class="card p-4 h-100" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h4 class="mb-1">{{ item.user.username }}</h4>
+                        {% if item.user.study_profile.subjects_of_interest %}
+                        <div class="small" style="color: var(--text-accent);">{{ item.user.study_profile.subjects_of_interest }}</div>
+                        {% endif %}
+                    </div>
+                    <form action="{% url 'remove_partner' item.user.id %}" method="POST" onsubmit="return confirm('Remove this study partner?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </div>
+
+                {% if item.user.study_profile.bio %}
+                <p class="small text-muted mb-3">{{ item.user.study_profile.bio|truncatechars:140 }}</p>
+                {% endif %}
+
+                <form method="POST" action="{% url 'my_partners' %}" class="p-3 rounded-3 mb-3" style="background: var(--bg-elevated); border: 1px solid var(--border);">
+                    {% csrf_token %}
+                    <input type="hidden" name="partnership_id" value="{{ item.partnership.id }}">
+                    <div class="small fw-semibold mb-2">Log Partner Study Session</div>
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <input type="text" name="subject" class="form-control form-control-sm" placeholder="Subject" required>
+                        </div>
+                        <div class="col-5">
+                            <input type="number" name="duration_minutes" min="5" value="45" class="form-control form-control-sm" placeholder="Mins" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Log Session</button>
+                        </div>
+                    </div>
+                </form>
+
+                {% if item.sessions %}
+                <div class="small fw-semibold mb-2">Recent Sessions</div>
+                <ul class="list-group list-group-flush">
+                    {% for s in item.sessions %}
+                    <li class="list-group-item px-0 py-1 d-flex justify-content-between small">
+                        <span>{{ s.subject }} ({{ s.date }})</span>
+                        <span class="badge bg-primary-subtle text-primary">{{ s.duration_minutes }}m</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
     {% else %}
-        <p>You have no study partners yet.</p>
+    <div class="card p-5 text-center" style="border-radius: 16px;">
+        <h5>No study partners yet</h5>
+        <p class="text-muted mb-3">Browse peers with similar subjects and send a request!</p>
+        <a href="{% url 'study_partners' %}" class="btn btn-primary">Find Study Partners</a>
+    </div>
     {% endif %}
-
 </div>
 {% endblock %}

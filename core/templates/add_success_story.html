@@ -1,34 +1,37 @@
 {% extends "base.html" %}
 
-{% block title %}Add Success Story — PeerPrep{% endblock %}
+{% block title %}Share Success Story — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-5" style="max-width:700px;">
-
-    <h1 class="mb-4">Share Your Success Story</h1>
-
-    <div class="card bg-dark text-light p-4"
-         style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-
-        <form method="POST">
-            {% csrf_token %}
-
-            <div class="mb-3">
-                <label class="form-label">Story Title</label>
-                <input type="text" name="title" class="form-control bg-secondary text-light" required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Your Story</label>
-                <textarea name="story" rows="6" class="form-control bg-secondary text-light" required></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100 mt-3">
-                Submit Story
-            </button>
-        </form>
-
+<div class="container py-4" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0" style="font-family: 'Syne', sans-serif;">Share Your Success Story</h1>
+        <a href="{% url 'success_stories' %}" class="btn btn-outline-theme">Back to Stories</a>
     </div>
 
+    <div class="card p-4" style="border-radius: 16px;">
+        <form method="POST" action="{% url 'add_success_story' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Story Title</label>
+                {{ form.title }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Category</label>
+                {{ form.category }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Your Story</label>
+                {{ form.content }}
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Tags</label>
+                {{ form.tags }}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="fas fa-trophy me-2"></i>Publish Story
+            </button>
+        </form>
+    </div>
 </div>
 {% endblock %}

@@ -1,61 +1,184 @@
 {% extends "base.html" %}
 
-{% block title %}Progress — PeerPrep{% endblock %}
+{% block title %}Progress Tracker — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-
-    <h1 class="mb-4">Your Learning Progress</h1>
-
-    <!-- Overall Summary -->
-    <div class="card bg-dark text-light p-4 mb-4"
-         style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-        <h4>Overall Summary</h4>
-        <p class="text-muted mb-0">Track how far you've come in your learning journey.</p>
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">Your Learning Progress</h1>
+            <p class="text-muted mb-0">Track study hours, maintain your streak, and hit your goals.</p>
+        </div>
     </div>
 
-    <!-- Progress Items -->
-    {% if progress_items %}
-        <div class="row g-4">
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-2 fw-bold" style="color: var(--accent-primary);">{{ stats.total_study_hours|floatformat:1 }}h</div>
+                <div class="small text-muted">Total Study Hours</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-2 fw-bold" style="color: var(--success);">{{ stats.total_sessions }}</div>
+                <div class="small text-muted">Sessions Logged</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-2 fw-bold" style="color: var(--warning);">{{ stats.current_streak }}d</div>
+                <div class="small text-muted">Current Streak</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-2 fw-bold" style="color: var(--text-accent);">{{ stats.goals_completed }}</div>
+                <div class="small text-muted">Goals Completed</div>
+            </div>
+        </div>
+    </div>
 
-            {% for item in progress_items %}
-            <div class="col-md-4">
-                <div class="card bg-dark text-light p-4"
-                     style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-
-                    <h5>{{ item.title }}</h5>
-
-                    <div class="progress mt-3" style="height: 10px;">
-                        <div class="progress-bar" role="progressbar"
-                             style="width: {{ item.percent }}%;"
-                             aria-valuenow="{{ item.percent }}"
-                             aria-valuemin="0"
-                             aria-valuemax="100">
+    <!-- Action Forms -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card p-4 h-100" style="border-radius: 16px;">
+                <h5 class="mb-3"><i class="fas fa-stopwatch me-2" style="color: var(--accent-primary);"></i>Log Study Session</h5>
+                <form method="POST" action="{% url 'progress' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="log_session">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">Subject</label>
+                            <input type="text" name="subject" class="form-control" placeholder="e.g., Data Structures" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Minutes</label>
+                            <input type="number" name="duration_minutes" min="5" max="720" value="45" class="form-control" required>
                         </div>
                     </div>
-
-                    <p class="text-muted mt-2" style="font-size:0.9rem;">
-                        {{ item.percent }}% complete
-                    </p>
-
-                </div>
+                    {% if goals %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Link to Goal (Optional)</label>
+                        <select name="goal_id" class="form-select">
+                            <option value="">-- None --</option>
+                            {% for g in goals %}
+                            {% if not g.is_completed %}
+                            <option value="{{ g.id }}">{{ g.title }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Notes (Optional)</label>
+                        <input type="text" name="notes" class="form-control" placeholder="What did you cover?">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Log Session</button>
+                </form>
             </div>
-            {% endfor %}
-
         </div>
 
+        <div class="col-lg-6">
+            <div class="card p-4 h-100" style="border-radius: 16px;">
+                <h5 class="mb-3"><i class="fas fa-bullseye me-2" style="color: var(--success);"></i>Add Study Goal</h5>
+                <form method="POST" action="{% url 'progress' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_goal">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Goal Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Complete Graph Algorithms" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Type</label>
+                            <select name="goal_type" class="form-select">
+                                <option value="daily">Daily</option>
+                                <option value="weekly" selected>Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Target Hours</label>
+                            <input type="number" step="0.5" min="0.5" name="target_hours" value="10" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Target Date</label>
+                            <input type="date" name="end_date" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Create Goal</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goals List -->
+    <h4 class="mb-3">Your Goals</h4>
+    {% if goals %}
+    <div class="row g-3 mb-4">
+        {% for goal in goals %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-4 h-100" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary-subtle text-primary">{{ goal.get_goal_type_display }}</span>
+                    {% if goal.is_completed %}
+                    <span class="badge bg-success">Completed</span>
+                    {% endif %}
+                </div>
+                <h5 class="mb-2">{{ goal.title }}</h5>
+                <div class="progress mb-2" style="height: 10px; background: var(--bg-elevated);">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: {{ goal.progress_percentage|floatformat:0 }}%; background: var(--gradient-accent);"
+                         aria-valuenow="{{ goal.progress_percentage|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <p class="text-muted small mb-3">
+                    {{ goal.current_hours|floatformat:1 }}h / {{ goal.target_hours|floatformat:1 }}h ({{ goal.progress_percentage|floatformat:0 }}%)
+                </p>
+                <div class="d-flex gap-2 mt-auto">
+                    <form method="POST" action="{% url 'toggle_goal' goal.id %}" class="flex-grow-1">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-theme w-100">
+                            {% if goal.is_completed %}Reopen{% else %}Mark Done{% endif %}
+                        </button>
+                    </form>
+                    <form method="POST" action="{% url 'delete_goal' goal.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Goal">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
     {% else %}
-        <p>No progress data to display yet.</p>
+    <div class="card p-4 text-center mb-4" style="border-radius: 14px;">
+        <p class="text-muted mb-0">No goals yet. Create your first study goal above!</p>
+    </div>
     {% endif %}
 
+    <!-- Recent Sessions -->
+    <h4 class="mb-3">Recent Study Sessions</h4>
+    {% if sessions %}
+    <div class="list-group">
+        {% for s in sessions %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ s.subject }}</strong>
+                {% if s.notes %}<span class="text-muted small ms-2">— {{ s.notes }}</span>{% endif %}
+                <div class="small text-muted">{{ s.date }}</div>
+            </div>
+            <span class="badge bg-primary rounded-pill">{{ s.duration_minutes }} min</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-4 text-center" style="border-radius: 14px;">
+        <p class="text-muted mb-0">No sessions logged yet. Log your first session above to start your streak!</p>
+    </div>
+    {% endif %}
 </div>
-
-<!-- JS for animated bars (optional), your progress.js will handle more -->
-<script>
-document.querySelectorAll('.progress-bar').forEach(bar => {
-    const value = bar.getAttribute('aria-valuenow');
-    bar.style.width = value + '%';
-});
-</script>
-
 {% endblock %}

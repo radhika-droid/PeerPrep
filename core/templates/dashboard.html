@@ -3,95 +3,174 @@
 {% block title %}Dashboard — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-
-    <h1 class="mb-4">Dashboard</h1>
-
-    {% if user.is_authenticated %}
-        <p class="lead mb-4">Welcome back, <strong>{{ user.username }}</strong> 👋</p>
-
-        <!-- Dashboard Grid -->
-        <div class="row g-4">
-
-            <!-- Notes -->
-            <div class="col-md-4">
-                <a href="{% url 'notes_list' %}" class="text-decoration-none">
-                <div class="card bg-dark text-light p-4 dashboard-card">
-                    <h4>📘 Notes</h4>
-                    <p>Manage and upload your notes</p>
-                </div>
-                </a>
-            </div>
-
-            <!-- Study Partners -->
-            <div class="col-md-4">
-                <a href="{% url 'study_partners' %}" class="text-decoration-none">
-                <div class="card bg-dark text-light p-4 dashboard-card">
-                    <h4>🤝 Study Partners</h4>
-                    <p>Connect with peers</p>
-                </div>
-                </a>
-            </div>
-
-            <!-- Progress -->
-            <div class="col-md-4">
-                <a href="{% url 'progress' %}" class="text-decoration-none">
-                <div class="card bg-dark text-light p-4 dashboard-card">
-                    <h4>📊 Progress</h4>
-                    <p>Track your learning progress</p>
-                </div>
-                </a>
-            </div>
-
-            <!-- Timetable -->
-            <div class="col-md-4">
-                <a href="{% url 'timetable' %}" class="text-decoration-none">
-                <div class="card bg-dark text-light p-4 dashboard-card">
-                    <h4>🗓 Timetable</h4>
-                    <p>Manage your study schedule</p>
-                </div>
-                </a>
-            </div>
-
-            <!-- Questions -->
-            <div class="col-md-4">
-                <a href="{% url 'questions' %}" class="text-decoration-none">
-                <div class="card bg-dark text-light p-4 dashboard-card">
-                    <h4>❓ Questions</h4>
-                    <p>Practice important questions</p>
-                </div>
-                </a>
-            </div>
-
-            <!-- Success Stories -->
-            <div class="col-md-4">
-                <a href="{% url 'success_stories' %}" class="text-decoration-none">
-                <div class="card bg-dark text-light p-4 dashboard-card">
-                    <h4>🏆 Success Stories</h4>
-                    <p>Read and share achievements</p>
-                </div>
-                </a>
-            </div>
-
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">Dashboard</h1>
+            <p class="lead text-muted mb-0">Welcome back, <strong>{{ user.username }}</strong></p>
         </div>
-    {% else %}
-        <p>You need to log in to view your dashboard.</p>
-        <a href="{% url 'login' %}" class="btn btn-primary">Login</a>
-    {% endif %}
+        <div class="d-flex gap-2">
+            <a href="{% url 'upload_note' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Upload Note
+            </a>
+            <a href="{% url 'study_profile' %}" class="btn btn-outline-theme">
+                <i class="fas fa-user-gear me-1"></i>Study Profile
+            </a>
+        </div>
+    </div>
 
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card p-3" style="border-radius: 14px;">
+                <div class="small text-muted">Study Hours</div>
+                <div class="fs-3 fw-bold" style="color: var(--accent-primary);">{{ stats.total_study_hours|floatformat:1 }}h</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3" style="border-radius: 14px;">
+                <div class="small text-muted">Current Streak</div>
+                <div class="fs-3 fw-bold" style="color: var(--warning);">{{ stats.current_streak }} days</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3" style="border-radius: 14px;">
+                <div class="small text-muted">Active Goals</div>
+                <div class="fs-3 fw-bold" style="color: var(--success);">{{ active_goals_count }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3" style="border-radius: 14px;">
+                <div class="small text-muted">Study Partners</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-accent);">
+                    {{ partners_count }}
+                    {% if pending_requests %}
+                    <span class="badge bg-danger fs-6 ms-1">{{ pending_requests }} new</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <a href="{% url 'notes_list' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>📘 Notes Library</h5>
+                    <p class="text-muted mb-0">Browse {{ notes_count }} shared notes or upload your own ({{ my_notes_count }} uploaded)</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'study_partners' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>🤝 Study Partners</h5>
+                    <p class="text-muted mb-0">Find peers with matching subjects and study schedules</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'partner_requests' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>📩 Partner Requests</h5>
+                    <p class="text-muted mb-0">
+                        {% if pending_requests %}
+                        You have {{ pending_requests }} pending request{{ pending_requests|pluralize }}
+                        {% else %}
+                        Manage incoming and sent partner invitations
+                        {% endif %}
+                    </p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'progress' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>📊 Progress Tracker</h5>
+                    <p class="text-muted mb-0">Log study sessions, set goals, and build your streak</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'timetable' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>🗓 Timetable</h5>
+                    <p class="text-muted mb-0">Organize your weekly study schedule by day</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'questions' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>❓ Community Q&amp;A</h5>
+                    <p class="text-muted mb-0">{{ questions_count }} discussion{{ questions_count|pluralize }} — ask and answer questions</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'my_partners' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>👥 My Partners</h5>
+                    <p class="text-muted mb-0">Collaborate and log shared study sessions</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'success_stories' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>🏆 Success Stories</h5>
+                    <p class="text-muted mb-0">Read and share inspiring learning milestones</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'faq' %}" class="text-decoration-none">
+                <div class="card p-4 h-100 dashboard-card">
+                    <h5>💡 Help &amp; FAQ</h5>
+                    <p class="text-muted mb-0">Quick answers on using PeerPrep features</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    {% if recent_notes %}
+    <h4 class="mb-3">Recently Added Notes</h4>
+    <div class="row g-3">
+        {% for note in recent_notes %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-3 h-100" style="border-radius: 14px;">
+                <span class="small fw-semibold mb-1" style="color: var(--text-accent);">{{ note.get_subject_display }}</span>
+                <h6 class="mb-2">{{ note.title }}</h6>
+                <div class="mt-auto">
+                    <a href="{% url 'download_note' note.id %}" class="btn btn-sm btn-outline-theme w-100">
+                        <i class="fas fa-download me-1"></i>Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 </div>
 
 <style>
 .dashboard-card {
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    transition: 0.3s ease;
+    border-radius: 14px;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .dashboard-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(59,130,246,0.5);
-    background: rgba(30,50,80,0.6);
+    transform: translateY(-4px);
+    border-color: var(--accent-primary) !important;
+    box-shadow: var(--shadow-md);
 }
 </style>
-
 {% endblock %}

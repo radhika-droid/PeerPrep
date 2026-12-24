@@ -3,40 +3,69 @@
 {% block title %}Success Stories — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-
-    <h1 class="mb-4">Success Stories</h1>
-
-    <!-- Add Story Button -->
-    <div class="mb-3">
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">Success Stories</h1>
+            <p class="text-muted mb-0">Celebrate milestones and learn from fellow PeerPrep learners.</p>
+        </div>
         <a href="{% url 'add_success_story' %}" class="btn btn-primary">
-            Share Your Story
+            <i class="fas fa-pen-to-square me-1"></i>Share Your Story
         </a>
     </div>
 
-    <!-- Stories List -->
     {% if stories %}
-        <div class="row g-4 mt-3">
-            {% for story in stories %}
-                <div class="col-md-4">
-                    <div class="card bg-dark text-light p-4"
-                         style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
+    <div class="row g-4">
+        {% for story in stories %}
+        <div class="col-md-6">
+            <div class="card p-4 h-100 d-flex flex-column" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary-subtle text-primary">
+                        {{ story.get_category_display|default:"Community" }}
+                    </span>
+                    <small class="text-muted">{{ story.created_at|date:"M d, Y" }}</small>
+                </div>
+                <h4 class="mb-2">{{ story.title }}</h4>
+                <p class="flex-grow-1" style="color: var(--text-secondary);">{{ story.content }}</p>
 
-                        <h4>{{ story.title }}</h4>
-                        <p class="mt-2">{{ story.story|truncatechars:200 }}</p>
+                {% if story.get_tags_list %}
+                <div class="mb-3 d-flex flex-wrap gap-1">
+                    {% for tag in story.get_tags_list %}
+                    <span class="badge rounded-pill" style="background: var(--accent-dim); color: var(--text-accent);">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
 
-                        <p class="text-muted mt-2" style="font-size:0.9rem;">
-                            — {{ story.user.username }}
-                        </p>
-
+                <div class="d-flex justify-content-between align-items-center pt-3" style="border-top: 1px solid var(--border);">
+                    <span class="small fw-semibold">— {{ story.get_author_name }}</span>
+                    <div class="d-flex gap-2">
+                        <form method="POST" action="{% url 'story_react' story.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="reaction_type" value="like">
+                            <button type="submit" class="btn btn-sm btn-outline-theme">👍 {{ story.likes_count }}</button>
+                        </form>
+                        <form method="POST" action="{% url 'story_react' story.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="reaction_type" value="heart">
+                            <button type="submit" class="btn btn-sm btn-outline-theme">❤️ {{ story.hearts_count }}</button>
+                        </form>
+                        <form method="POST" action="{% url 'story_react' story.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="reaction_type" value="celebration">
+                            <button type="submit" class="btn btn-sm btn-outline-theme">🎉 {{ story.celebrations_count }}</button>
+                        </form>
                     </div>
                 </div>
-            {% endfor %}
+            </div>
         </div>
-
+        {% endfor %}
+    </div>
     {% else %}
-        <p>No success stories yet. Be the first to share yours!</p>
+    <div class="card p-5 text-center" style="border-radius: 16px;">
+        <h5>No success stories yet</h5>
+        <p class="text-muted mb-3">Be the first to share your achievement with the community!</p>
+        <a href="{% url 'add_success_story' %}" class="btn btn-primary">Share Your Story</a>
+    </div>
     {% endif %}
-
 </div>
 {% endblock %}

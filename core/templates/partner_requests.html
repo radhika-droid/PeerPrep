@@ -3,67 +3,68 @@
 {% block title %}Partner Requests — PeerPrep{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1" style="font-family: 'Syne', sans-serif;">Partner Requests</h1>
+            <p class="text-muted mb-0">Review incoming invitations and track requests you've sent.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'study_partners' %}" class="btn btn-outline-theme">Find Partners</a>
+            <a href="{% url 'my_partners' %}" class="btn btn-primary">My Partners</a>
+        </div>
+    </div>
 
-    <h1 class="mb-4">Partner Requests</h1>
-
-    <!-- Incoming Requests -->
-    <h3 class="mt-4">Incoming Requests</h3>
+    <h4 class="mb-3">Incoming Requests</h4>
     {% if incoming %}
-        <div class="row g-4 mt-2">
-            {% for req in incoming %}
-            <div class="col-md-4">
-                <div class="card bg-dark text-light p-4"
-                     style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-
-                    <h5>{{ req.sender.username }}</h5>
-                    <p class="text-muted" style="font-size:0.9rem;">
-                        Sent: {{ req.created_at }}
-                    </p>
-
-                    <div class="d-flex gap-2 mt-3">
-                        <form method="POST" action="{% url 'accept_request' req.id %}">
-                            {% csrf_token %}
-                            <button class="btn btn-success">Accept</button>
-                        </form>
-
-                        <form method="POST" action="{% url 'reject_request' req.id %}">
-                            {% csrf_token %}
-                            <button class="btn btn-danger">Reject</button>
-                        </form>
-                    </div>
-
+    <div class="row g-3 mb-5">
+        {% for req in incoming %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-4" style="border-radius: 16px;">
+                <h5 class="mb-1">{{ req.from_user.username }}</h5>
+                <p class="text-muted small mb-2">Sent {{ req.created_at|timesince }} ago</p>
+                {% if req.message %}
+                <p class="small mb-3" style="color: var(--text-secondary);">"{{ req.message }}"</p>
+                {% endif %}
+                <div class="d-flex gap-2 mt-2">
+                    <form method="POST" action="{% url 'accept_request' req.id %}" class="flex-grow-1">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100">Accept</button>
+                    </form>
+                    <form method="POST" action="{% url 'reject_request' req.id %}" class="flex-grow-1">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger w-100">Decline</button>
+                    </form>
                 </div>
             </div>
-            {% endfor %}
         </div>
+        {% endfor %}
+    </div>
     {% else %}
-        <p class="text-muted">No incoming requests.</p>
+    <div class="card p-4 mb-5" style="border-radius: 14px;">
+        <p class="text-muted mb-0">No incoming requests right now.</p>
+    </div>
     {% endif %}
 
-    <!-- Outgoing Requests -->
-    <h3 class="mt-5">Requests You Sent</h3>
+    <h4 class="mb-3">Sent Requests</h4>
     {% if outgoing %}
-        <div class="row g-4 mt-2">
-            {% for req in outgoing %}
-            <div class="col-md-4">
-                <div class="card bg-dark text-light p-4"
-                     style="border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
-
-                    <h5>{{ req.receiver.username }}</h5>
-                    <p class="text-muted" style="font-size:0.9rem;">
-                        Sent: {{ req.created_at }}
-                    </p>
-
-                    <p class="badge bg-secondary mt-2">Pending</p>
-
+    <div class="row g-3">
+        {% for req in outgoing %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-4" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <h5 class="mb-0">{{ req.to_user.username }}</h5>
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
                 </div>
+                <p class="text-muted small mb-0">Sent {{ req.created_at|timesince }} ago</p>
             </div>
-            {% endfor %}
         </div>
+        {% endfor %}
+    </div>
     {% else %}
-        <p class="text-muted">You have not sent any requests.</p>
+    <div class="card p-4" style="border-radius: 14px;">
+        <p class="text-muted mb-0">You have not sent any pending requests.</p>
+    </div>
     {% endif %}
-
 </div>
 {% endblock %}
